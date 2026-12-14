@@ -2843,6 +2843,16 @@ The "envelope recipient" which is used as the value of ``RCPT TO`` during the
             ],
         ]);
 
+The list can also contain :ref:`environment variable processors <env-var-processors>`
+that resolve to one or more addresses (e.g. ``'%env(default::csv:MAILER_RECIPIENTS)%'``).
+Empty values are ignored, and if no address remains, emails are sent to their
+original recipients.
+
+.. versionadded:: 8.3
+
+    Support for environment variable processors in the ``recipients`` option
+    was introduced in Symfony 8.3.
+
 sender
 """"""
 

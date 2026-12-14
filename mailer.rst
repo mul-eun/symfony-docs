@@ -3011,6 +3011,63 @@ With this configuration, all emails will be sent to ``youremail@example.com``.
 Additionally, emails sent to ``internal@example.com``, ``internal-monitoring@example.fr``,
 etc., will also be delivered to those addresses.
 
+The ``recipients`` option also accepts :ref:`environment variable processors <env-var-processors>`
+that resolve to a list of addresses. This lets you change the redirect addresses
+per deployment without rebuilding the container:
+
+.. configuration-block::
+
+    .. code-block:: yaml
+
+        # config/packages/mailer.yaml
+        framework:
+            mailer:
+                envelope:
+                    recipients: '%env(default::csv:MAILER_RECIPIENTS)%'
+
+    .. code-block:: php
+
+        // config/packages/mailer.php
+        namespace Symfony\Component\DependencyInjection\Loader\Configurator;
+
+        return App::config([
+            'framework' => [
+                'mailer' => [
+                    'envelope' => [
+                        'recipients' => '%env(default::csv:MAILER_RECIPIENTS)%',
+                    ],
+                ],
+            ],
+        ]);
+
+If ``MAILER_RECIPIENTS`` contains ``qa@example.com,dev@example.com``, all emails
+are sent to those two addresses. If the variable is empty or not defined, emails
+are delivered to their original recipients. You can also mix static addresses
+and environment variables in the same list; empty values are ignored:
+
+.. code-block:: yaml
+
+    # config/packages/mailer.yaml
+    framework:
+        mailer:
+            envelope:
+                recipients:
+                    - 'youremail@example.com'
+                    - '%env(default::csv:MAILER_RECIPIENTS)%'
+
+.. warning::
+
+    When the ``recipients`` option only contains environment variables, an empty
+    or undefined variable disables the redirection and emails reach their real
+    recipients. If an environment must never send emails to real recipients,
+    add at least one static address to the list or check that the variable is
+    defined when deploying.
+
+.. versionadded:: 8.3
+
+    Support for environment variable processors in the ``recipients`` option
+    was introduced in Symfony 8.3.
+
 Write a Functional Test
 ~~~~~~~~~~~~~~~~~~~~~~~
 
